@@ -1,4 +1,4 @@
-# Tutorial
+# Examples
 
 ## Hello, World!
 
@@ -237,5 +237,42 @@ func main() {
     }
     // result.Keyword.NoWord is always nil.
     fmt.Printf("Success.\n")
+}
+```
+
+## `From`
+
+```
+package main
+
+import "strconv"
+
+import "github.com/nathan-fenner/reflect-peg/parse"
+type Number struct {
+    value int
+}
+type ParsedNumber struct {
+    Number parse.Regex `regex:"[0-9+]"`
+}
+
+func (n *Number) From(parsed ParsedNumber) error {
+    value, err := strconv.ParseInt(parsed.Number.Contents, 10, 64)
+    n.value = int(value)
+    return err
+}
+
+
+type Result struct {
+    Number Number
+}
+
+func main() {
+    var result Result
+    err := parse.ParseInto(`3532`, &result)
+    if err != nil {
+        fmt.Printf("Error: %s", err.Error())
+        return
+    }
+    fmt.Printf("Number: %d\n", result.Number.value)
 }
 ```
